@@ -126,7 +126,7 @@ function useSlideshow(
     const interval = setTimeout(() => {
       console.debug('Slideshow advancing to next media item');
       nextMediaItem(media, selectedMediaIdx, setSelectedMediaIdx);
-    }, 3000);
+    }, 30000);
 
     return () => clearTimeout(interval);
   }, [media, selectedMediaIdx, setSelectedMediaIdx, playingSlideshow]);
