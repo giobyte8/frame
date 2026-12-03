@@ -1,73 +1,78 @@
-# React + TypeScript + Vite
+# Frame
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frame is a React application for browsing remote galleries of images and other
+media organized in directories. It uses a Galleries API for directory and media
+metadata and an Estático content server for thumbnails and media files.
 
-Currently, two official plugins are available:
+## Getting started
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### Prerequisites
 
-## React Compiler
+- Node.js compatible with Vite 7: Node 20.19 or later in the 20.x series, or
+  Node 22.12 or later.
+- npm and access to a compatible Galleries API and Estático server. Their setup
+  is separate from this repository.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Install and configure
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm ci
+test -e .env || cp template.env .env
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Edit `.env` to match your services. The addresses in `template.env` are examples.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Variable | Purpose |
+| --- | --- |
+| `VITE_GL_API_BASE_URL` | Galleries API base URL. Use `/api` for the Vite proxy or a full URL for a direct connection. A cross-origin API must allow the app's origin through CORS. |
+| `PROXY_TARGET` | Backend origin for Vite's `/api` proxy, which forwards the path unchanged. Required by the dev server even for direct connections; also used by preview when proxying. |
+| `VITE_ESTATICO_BASE_URL` | Estático base URL for thumbnails and media; it must be reachable from the browser. |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The template uses a direct API URL; change it to `/api` to use the proxy.
+Variables prefixed with `VITE_` are exposed to the browser and embedded at build
+time, so they must not contain secrets.
+
+Start the app:
+
+```sh
+npm run dev
 ```
+
+Open the URL printed by Vite. The development server listens on network
+interfaces (`--host`), so it may be reachable by other devices on your network.
+The app's `/root` route lists directories; selecting one opens its gallery at
+`/gallery/:directoryId`.
+
+## Environment configuration
+
+One `.env` is enough for most development. To switch configurations, add an
+`.env.<mode>` file with overrides and select it with `--mode`. For example:
+
+```sh
+npm run dev -- --mode staging
+```
+
+Use `npm run build -- --mode staging` for a staging build; `npm run build` uses
+`production` mode and loads `.env.production` if present. Modes select
+configuration, not deployment. Vite also loads `.env.local` and
+`.env.<mode>.local`; mode-specific files override generic ones, and process
+environment variables take precedence. Env files are Git-ignored; restart
+the dev server after editing them.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Type-check and build the app into `dist/`. |
+| `npm run lint` | Run ESLint. |
+| `npm run preview` | Preview the existing build locally. |
+
+Preview inherits the Vite proxy and uses `production` mode by default; use
+`npm run preview -- --mode staging` to select another proxy configuration.
+Preview does not rebuild or change URLs embedded in the assets. The Vite proxy
+is not included in the deployed app, so hosting must route `/api` requests if
+used and serve the app for client-side routes such as `/gallery/:directoryId`.
+
+There is currently no test script or test suite configured.
+
+See [AGENTS.md](AGENTS.md) for project architecture and conventions.

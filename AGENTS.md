@@ -1,49 +1,42 @@
-# Frame: Project Blueprint & Agent Guide
+# Frame: Agent Guide
 
-## 1. Project Overview
-'Frame' is a React-based gallery application designed to fetch and view
-remote image galleries organized across multiple folders
-- **Frontend:** React 18+, TypeScript, React Router v6+, Styled Components.
-- **Data Source:** 'Galleries API' (REST API).
+Frame is a React application for browsing remote galleries of images and other
+media organized in directories.
 
-## 2. Architectural Patterns (Decoupled & Scalable)
-- **Folder Structure:** Group by role inside the application (e.g.,
-  `components/viewer`, `components/grid`, `context/viewer`, `context/grid`).
-- **API Decoupling:** Never fetch directly in components. Use a custom hook
-  layer (e.g., `useGalleries()`) that interacts with an `api/` service layer.
-- **State Management:** Use React Context for global UI state; use
-  `React Query` (if available) or custom hooks for server-state caching.
+## Architecture
 
-## 3. Tech Stack Specifics & Best Practices
+- Organize code by role under `src/`: routes, components, hooks, API calls,
+  services, and types.
+- Keep API requests in `src/api/` and expose server state to components through
+  hooks in `src/hooks/`. Use React Query for server-state caching and React
+  Context for shared UI state.
+- Define API response types in `src/types/api.ts`; consult that file for the
+  current contracts.
+- Use TypeScript without `any`, and prefer function components and hooks.
+- Order imports: React and built-in modules, other third-party packages, project
+  modules, then standalone type-only imports. Group mixed value/type imports with
+  value imports. Preserve runtime import order when changing it could affect
+  behavior, such as CSS or initialization side effects.
+- Use React Router for navigation, its data router for routes, and `React.lazy`
+  for main route components.
+- For setup, environment modes, or deployment, see `README.md`. For changes to
+  environment parsing or the proxy, inspect `src/config/env.ts` and
+  `vite.config.ts`.
 
-### Style and Styled Components
-- Always use components from 'antd' design system and just fallback to define
-  custom styled component when 'antd' is not enough.
-- Define a `theme.ts` for colors and spacing.
-- Use the `styled.div` syntax.
-- **Naming:** Prefix styled components with `S.` (e.g., `<S.GalleryWrapper>`)
-  to distinguish them from functional components in JSX.
+## Styling and UI goals
 
-### React Router
-- Use **Data APIs** (createBrowserRouter).
-- Implement **Lazy Loading** for main route components using `React.lazy()` to
-  optimize the initial bundle size.
+Follow these goals for new or changed code. Exceptions are appropriate for
+experiments or when necessary for the behavior being implemented.
 
-### TypeScript & API Contracts
-- All API responses must have a defined `interface` in `src/types/api.ts`.
-- **Galleries API Contract:**
-  - `Folder`: `{ id: string, name: string, imageCount: number }`
-  - `Image`: `{ id: string, url: string, metadata: { width: number, height: number } }`
+- Prefer Ant Design components; use styled-components when they are not enough.
+  Group custom styled components under `S` and use tokens from `src/theme.ts`.
+  Prefer styled-components over inline styles and global CSS, except where
+  necessary, such as dynamic styles or library resets.
+- Lazy-load images when appropriate; immediately visible media may load eagerly.
+- Provide skeletons for async loading states and an error boundary for the
+  gallery grid so rendering failures do not crash the app.
 
-## 4. UI/UX Standards
-- **Performance:** Images must use `loading="lazy"`.
-- **Error Handling:** Use React Error Boundaries for the gallery grid to
-  prevent app crashes on bad API responses.
-- **Loading States:** Every async component must have a corresponding
-  Skeleton loader.
+## Workflow
 
-## 5. Development Workflow
-- **Standard Command:** `npm run dev` to start.
-- **Testing:** `npm run test` (Vitest/Testing Library).
-- **Commit Messages:** Follow Conventional Commits
-  (e.g., `feat(gallery): add grid view`).
+- Consult `package.json` for available development and validation commands.
+- Use Conventional Commits, for example `feat(gallery): add grid view`.
