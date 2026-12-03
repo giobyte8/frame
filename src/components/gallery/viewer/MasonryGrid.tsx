@@ -2,7 +2,7 @@ import { Masonry } from 'antd';
 import React, { useContext, useEffect } from 'react';
 import styled from 'styled-components';
 
-import { GalleryCtx } from '../Gallery';
+import { GalleryCtx } from '../../../context/gallery/GalleryCtx';
 import { isKeyboardSelect } from '../../../services/keyboardSvc';
 import { thumbsFor, ThumbWidth } from '../../../services/thumbSvc';
 

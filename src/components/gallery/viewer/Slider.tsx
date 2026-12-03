@@ -8,7 +8,7 @@ import {
 
 import * as mediaSvc from '../../../services/mediaSvc';
 import Toolbar from '../Toolbar';
-import { GalleryCtx, type DisplayMode } from '../Gallery';
+import { GalleryCtx, type DisplayMode } from '../../../context/gallery/GalleryCtx';
 import { useKeyboardHandler } from '../../../services/keyboardSvc';
 import type { GalleryMedia } from '../../../hooks/useGalleryMedia';
 

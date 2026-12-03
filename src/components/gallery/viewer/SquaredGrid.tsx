@@ -5,7 +5,7 @@ import type { GalleryMedia } from "../../../hooks/useGalleryMedia";
 import Toolbar from "../Toolbar";
 import { isKeyboardSelect } from '../../../services/keyboardSvc';
 import { thumbsFor, ThumbWidth } from '../../../services/thumbSvc';
-import { GalleryCtx } from "../Gallery";
+import { GalleryCtx } from "../../../context/gallery/GalleryCtx";
 import { useScrollToSelectedItem } from './useScrollToSelectedItem';
 
 const S = {

@@ -80,16 +80,22 @@ const S = {
 };
 
 const LeftNav: React.FC = () => {
+  // Temporary wrapper: remove it and render LeftNavContent when the nav is complete.
   const enabled = false;
   if (!enabled) return null;
 
+  return <LeftNavContent />;
+}
+
+const LeftNavContent: React.FC = () => {
   const { directoryId } = useParams<{ directoryId: UUID }>();
   const navigate = useNavigate();
   const {
-    directory,
+    dirWithLineage,
     isLoading,
     error
   } = useDirWithLineage(directoryId);
+  const directory = dirWithLineage?.directory;
 
   if (!directoryId) return null;
 

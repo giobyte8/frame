@@ -1,54 +1,17 @@
-import React, { createContext, useState } from 'react';
+import React, { useState } from 'react';
 
 import SquaredGrid from './viewer/SquaredGrid';
 import MasonryGrid from './viewer/MasonryGrid';
 import Slider from './viewer/Slider';
+import { GalleryCtx, type DisplayMode, type GalleryState } from '../../context/gallery/GalleryCtx';
 import { useDirectories } from '../../hooks/useDirectories';
-import { useGalleryMedia, type GalleryMedia } from '../../hooks/useGalleryMedia';
+import { useGalleryMedia } from '../../hooks/useGalleryMedia';
 import { DirectoriesGrid } from '../directories/DirectoriesGrid';
 
 import type { UUID } from '../../types/api';
 
 
-// Available display modes for the gallery
-export type DisplayMode = 'squared' | 'masonry' | 'slider';
-
 interface GalleryProps { directoryId: UUID }
-
-interface GalleryState {
-  media: GalleryMedia;
-
-  displayMode: DisplayMode;
-  setDisplayMode: (mode: DisplayMode) => void;
-
-  prevDisplayMode: DisplayMode;
-  setPrevDisplayMode: (mode: DisplayMode) => void;
-
-  selectedMediaIdx: number;
-  setSelectedMediaIdx: (idx: number) => void;
-}
-
-const defGalleryState: GalleryState = {
-  media: {
-    items: [],
-    isLoading: true,
-    isLoadingMore: false,
-    error: null,
-    canFetchMore: false,
-    fetchMore: () => {},
-  },
-
-  displayMode: 'squared',
-  setDisplayMode: () => {},
-
-  prevDisplayMode: 'squared',
-  setPrevDisplayMode: () => {},
-
-  selectedMediaIdx: 0,
-  setSelectedMediaIdx: () => {},
-};
-
-export const GalleryCtx = createContext<GalleryState>(defGalleryState);
 
 const Gallery: React.FC<GalleryProps> = ({ directoryId }) => {
   const [selectedMediaIdx, setSelectedMediaIdx] = useState<number>(0);
