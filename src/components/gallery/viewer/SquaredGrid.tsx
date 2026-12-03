@@ -62,10 +62,11 @@ const S = {
 const useSentinelObserver = (media: GalleryMedia):
     React.RefObject<HTMLDivElement | null> => {
   const sentinelRef = React.useRef<HTMLDivElement | null>(null);
+  const { canFetchMore, isLoadingMore, fetchMore } = media;
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
-    if (!sentinel || !media.canFetchMore) {
+    if (!sentinel || !canFetchMore) {
       return;
     }
 
@@ -73,8 +74,8 @@ const useSentinelObserver = (media: GalleryMedia):
       (entries) => {
         const [entry] = entries;
 
-        if (entry.isIntersecting && media.canFetchMore && !media.isLoadingMore) {
-          media.fetchMore();
+        if (entry.isIntersecting && canFetchMore && !isLoadingMore) {
+          fetchMore();
         }
       },
       {
@@ -89,12 +90,12 @@ const useSentinelObserver = (media: GalleryMedia):
     return () => {
       observer.disconnect();
     };
-  }, [media.fetchMore, media.canFetchMore, media.isLoadingMore]);
+  }, [fetchMore, canFetchMore, isLoadingMore]);
 
   return sentinelRef;
 }
 
-const SquaredGrid: React.FC = _ => {
+const SquaredGrid: React.FC = () => {
   const {
     media,
     selectedMediaIdx, setSelectedMediaIdx,

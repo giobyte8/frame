@@ -137,7 +137,7 @@ function useSlideshow(
   };
 }
 
-const Slider: React.FC = _ => {
+const Slider: React.FC = () => {
   const {
       media,
       selectedMediaIdx, setSelectedMediaIdx,

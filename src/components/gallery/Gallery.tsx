@@ -39,13 +39,13 @@ const defGalleryState: GalleryState = {
   },
 
   displayMode: 'squared',
-  setDisplayMode: _ => {},
+  setDisplayMode: () => {},
 
   prevDisplayMode: 'squared',
-  setPrevDisplayMode: _ => {},
+  setPrevDisplayMode: () => {},
 
   selectedMediaIdx: 0,
-  setSelectedMediaIdx: _ => {},
+  setSelectedMediaIdx: () => {},
 };
 
 export const GalleryCtx = createContext<GalleryState>(defGalleryState);
