@@ -39,4 +39,5 @@ experiments or when necessary for the behavior being implemented.
 ## Workflow
 
 - Consult `package.json` for available development and validation commands.
+- For test conventions and browser checks, see the Tests section in `README.md`.
 - Use Conventional Commits, for example `feat(gallery): add grid view`.

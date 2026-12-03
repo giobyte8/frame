@@ -2,16 +2,15 @@ import { createContext } from 'react';
 
 import type { GalleryMedia } from '../../hooks/useGalleryMedia';
 
-export type DisplayMode = 'squared' | 'masonry' | 'slider';
+export type GridMode = 'squared' | 'masonry';
+export type DisplayMode = GridMode | 'slider';
 
 export interface GalleryState {
   media: GalleryMedia;
 
-  displayMode: DisplayMode;
-  setDisplayMode: (mode: DisplayMode) => void;
-
-  prevDisplayMode: DisplayMode;
-  setPrevDisplayMode: (mode: DisplayMode) => void;
+  openMedia: (idx: number) => void;
+  closeSlider: () => void;
+  restoreSelection: boolean;
 
   selectedMediaIdx: number;
   setSelectedMediaIdx: (idx: number) => void;
@@ -24,14 +23,12 @@ const defGalleryState: GalleryState = {
     isLoadingMore: false,
     error: null,
     canFetchMore: false,
-    fetchMore: () => {},
+    fetchMore: async () => {},
   },
 
-  displayMode: 'squared',
-  setDisplayMode: () => {},
-
-  prevDisplayMode: 'squared',
-  setPrevDisplayMode: () => {},
+  openMedia: () => {},
+  closeSlider: () => {},
+  restoreSelection: false,
 
   selectedMediaIdx: 0,
   setSelectedMediaIdx: () => {},

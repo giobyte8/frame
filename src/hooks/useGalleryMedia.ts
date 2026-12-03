@@ -12,7 +12,8 @@ export interface GalleryMedia {
   error: Error | null;
 
   canFetchMore: boolean;
-  fetchMore: () => void;
+  /** Resolves when the next-page request has settled. */
+  fetchMore: () => Promise<unknown>;
 }
 
 export function useGalleryMedia(

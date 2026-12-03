@@ -8,7 +8,7 @@ import {
 
 import * as mediaSvc from '../../../services/mediaSvc';
 import Toolbar from '../Toolbar';
-import { GalleryCtx, type DisplayMode } from '../../../context/gallery/GalleryCtx';
+import { GalleryCtx } from '../../../context/gallery/GalleryCtx';
 import { useKeyboardHandler } from '../../../services/keyboardSvc';
 import type { GalleryMedia } from '../../../hooks/useGalleryMedia';
 
@@ -90,13 +90,10 @@ function useKeyboardNav(
   selectedMediaIdx: number,
   setSelectedMediaIdx: (idx: number) => void,
 
-  prevDisplayMode: DisplayMode,
-  setDisplayMode: (mode: DisplayMode) => void,
+  closeSlider: () => void,
 ) {
 
-  useKeyboardHandler('Escape', useCallback(() => {
-    setDisplayMode(prevDisplayMode);
-  }, [setDisplayMode, prevDisplayMode]));
+  useKeyboardHandler('Escape', closeSlider);
 
   // Prev item navigation
   useKeyboardHandler('ArrowLeft', useCallback(() => {
@@ -141,15 +138,14 @@ const Slider: React.FC = () => {
   const {
       media,
       selectedMediaIdx, setSelectedMediaIdx,
-      prevDisplayMode, setDisplayMode,
+      closeSlider,
   } = useContext(GalleryCtx);
 
   useKeyboardNav(
     media,
     selectedMediaIdx,
     setSelectedMediaIdx,
-    prevDisplayMode,
-    setDisplayMode
+    closeSlider
   );
 
   const { playingSlideshow, setPlayingSlideshow } = useSlideshow(

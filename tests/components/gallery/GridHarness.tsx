@@ -1,0 +1,43 @@
+import { useState } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider } from 'styled-components';
+
+import GridContainer from '../../../src/components/gallery/GridContainer';
+import Slider from '../../../src/components/gallery/viewer/Slider';
+import { GalleryCtx, type GridMode } from '../../../src/context/gallery/GalleryCtx';
+import { theme } from '../../../src/theme';
+import { mediaItems } from '../../fixtures/media';
+import type { MediaItem } from '../../../src/types/api';
+
+const noop = async () => {};
+
+/** Exercise either grid without adding a layout switcher to the app. */
+export function GridHarness({ mode, items = mediaItems, fetchMore = noop, canFetchMore = false, isLoadingMore = false }: {
+  mode: GridMode;
+  items?: MediaItem[];
+  fetchMore?: () => Promise<unknown>;
+  canFetchMore?: boolean;
+  isLoadingMore?: boolean;
+}) {
+  const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
+  const [sliderOpen, setSliderOpen] = useState(false);
+  const [restoreSelection, setRestoreSelection] = useState(false);
+
+  return <MemoryRouter><ThemeProvider theme={theme}>
+    <GalleryCtx value={{
+      media: { items, isLoading: false, isLoadingMore, error: null, canFetchMore, fetchMore },
+      selectedMediaIdx, setSelectedMediaIdx, restoreSelection,
+      openMedia: (index) => {
+        setSelectedMediaIdx(index);
+        setRestoreSelection(false);
+        setSliderOpen(true);
+      },
+      closeSlider: () => {
+        setRestoreSelection(true);
+        setSliderOpen(false);
+      },
+    }}>
+      {sliderOpen ? <Slider /> : <GridContainer mode={mode} directoryId="00000000-0000-0000-0000-000000000001" />}
+    </GalleryCtx>
+  </ThemeProvider></MemoryRouter>;
+}

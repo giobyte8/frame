@@ -65,6 +65,7 @@ the dev server after editing them.
 | --- | --- |
 | `npm run build` | Type-check and build the app into `dist/`. |
 | `npm run lint` | Run ESLint. |
+| `npm test` | Run the automated tests once. |
 | `npm run preview` | Preview the existing build locally. |
 
 Preview inherits the Vite proxy and uses `production` mode by default; use
@@ -73,6 +74,24 @@ Preview does not rebuild or change URLs embedded in the assets. The Vite proxy
 is not included in the deployed app, so hosting must route `/api` requests if
 used and serve the app for client-side routes such as `/gallery/:directoryId`.
 
-There is currently no test script or test suite configured.
+## Tests
+
+Tests use Vitest, React Testing Library, and jsdom. Run `npm test` for the
+suite, or pass a path to run a subset, for example:
+
+```sh
+npm test -- tests/components/gallery
+```
+
+Vitest supports Node 20.x, 22.x, and 24 or later; Node 23 is not supported.
+The Vite minimum versions in Prerequisites still apply.
+
+Put new `*.test.ts` or `*.test.tsx` files under `tests/`, generally mirroring
+the corresponding `src/` directory. The gallery tests are examples of testing
+user-facing interactions with mocked backend data and browser observers. Tests
+run without a backend, environment files, or `PROXY_TARGET`.
+
+jsdom does not calculate real layout. Check visual layout, responsive behavior,
+and scrolling in a browser when changing those behaviors.
 
 See [AGENTS.md](AGENTS.md) for project architecture and conventions.
