@@ -1,9 +1,10 @@
-import { useContext, useMemo, type RefCallback } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { Masonry } from 'antd';
 import styled from 'styled-components';
 
 import { GalleryCtx } from '../../../context/gallery/GalleryCtx';
 import MediaThumbnail from './MediaThumbnail';
+import PaginationSentinel from './PaginationSentinel';
 
 const S = {
   Item: styled(MediaThumbnail)`
@@ -24,25 +25,66 @@ const S = {
 
 const columns = { xs: 2, sm: 3, lg: 4 };
 
-interface MasonryGridProps {
-  selectedItemRef: RefCallback<HTMLDivElement>;
-}
+const MasonryGrid = () => {
+  const { media, restoreSelection } = useContext(GalleryCtx);
+  // Masonry can reposition items after its first layout as thumbnails load.
+  const restoresRemaining = useRef(restoreSelection ? 2 : 0);
+  const lastRestoredScroll = useRef(window.scrollY);
+  const stopListening = useRef<() => void>(() => {});
+  const selectedItem = useRef<HTMLDivElement | null>(null);
+  const selectedItemRef = useCallback((item: HTMLDivElement | null) => {
+    selectedItem.current = item;
+  }, []);
+  /** Center the selection after layout, allowing one correction for reflow. */
+  const restoreSelectedItem = useCallback(() => {
+    const item = selectedItem.current;
+    if (!item || !restoresRemaining.current) return;
+    const firstRestore = restoresRemaining.current === 2;
+    restoresRemaining.current -= 1;
+    item.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
+    lastRestoredScroll.current = window.scrollY;
+    if (firstRestore) item.focus({ preventScroll: true });
+    if (!restoresRemaining.current) stopListening.current();
+  }, []);
 
-const MasonryGrid = ({ selectedItemRef }: MasonryGridProps) => {
-  const { media } = useContext(GalleryCtx);
+  useEffect(() => {
+    if (!restoreSelection || !restoresRemaining.current) return;
+    const cancel = () => {
+      restoresRemaining.current = 0;
+      stopListening.current();
+    };
+    const onScroll = () => {
+      if (window.scrollY !== lastRestoredScroll.current) cancel();
+    };
+    const stop = () => {
+      window.removeEventListener('wheel', cancel);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('touchmove', cancel);
+    };
+    stopListening.current = stop;
+    window.addEventListener('wheel', cancel, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('touchmove', cancel, { passive: true });
+    return stop;
+  }, [restoreSelection]);
+
   const items = useMemo(() => media.items.map(item => ({
     key: item.path,
     data: item,
   })), [media.items]);
 
-  return <Masonry
-    columns={columns}
-    gutter={16}
-    items={items}
-    itemRender={({ data, index }) => (
-      <S.Item item={data} index={index} selectedItemRef={selectedItemRef} />
-    )}
-  />;
+  return <>
+    <Masonry
+      columns={columns}
+      gutter={16}
+      items={items}
+      onLayoutChange={restoreSelection ? restoreSelectedItem : undefined}
+      itemRender={({ data, index }) => (
+        <S.Item item={data} index={index} selectedItemRef={selectedItemRef} />
+      )}
+    />
+    <PaginationSentinel />
+  </>;
 };
 
 export default MasonryGrid;

@@ -12,12 +12,13 @@ import type { MediaItem } from '../../../src/types/api';
 const noop = async () => {};
 
 /** Exercise either grid without adding a layout switcher to the app. */
-export function GridHarness({ mode, items = mediaItems, fetchMore = noop, canFetchMore = false, isLoadingMore = false }: {
+export function GridHarness({ mode, items = mediaItems, fetchMore = noop, canFetchMore = false, isLoadingMore = false, isFetching = false }: {
   mode: GridMode;
   items?: MediaItem[];
   fetchMore?: () => Promise<unknown>;
   canFetchMore?: boolean;
   isLoadingMore?: boolean;
+  isFetching?: boolean;
 }) {
   const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
   const [sliderOpen, setSliderOpen] = useState(false);
@@ -25,7 +26,7 @@ export function GridHarness({ mode, items = mediaItems, fetchMore = noop, canFet
 
   return <MemoryRouter><ThemeProvider theme={theme}>
     <GalleryCtx value={{
-      media: { items, isLoading: false, isLoadingMore, error: null, canFetchMore, fetchMore },
+      media: { items, isLoading: false, isLoadingMore, isFetching: isFetching || isLoadingMore, error: null, canFetchMore, fetchMore },
       selectedMediaIdx, setSelectedMediaIdx, restoreSelection,
       openMedia: (index) => {
         setSelectedMediaIdx(index);
@@ -37,7 +38,7 @@ export function GridHarness({ mode, items = mediaItems, fetchMore = noop, canFet
         setSliderOpen(false);
       },
     }}>
-      {sliderOpen ? <Slider /> : <GridContainer mode={mode} directoryId="00000000-0000-0000-0000-000000000001" />}
+      {sliderOpen ? <Slider /> : <GridContainer mode={mode} />}
     </GalleryCtx>
   </ThemeProvider></MemoryRouter>;
 }

@@ -14,7 +14,7 @@ vi.mock('../../../src/hooks/useGalleryMedia', () => ({
     items: directoryId.endsWith('002')
       ? mediaItems.map(item => ({ ...item, path: `other-${item.path}` }))
       : mediaItems,
-    isLoading: false, isLoadingMore: false, error: null,
+    isLoading: false, isLoadingMore: false, isFetching: false, error: null,
     canFetchMore: false, fetchMore: vi.fn().mockResolvedValue(undefined),
   }),
 }));

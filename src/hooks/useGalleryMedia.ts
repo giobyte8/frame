@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, type FetchNextPageOptions } from '@tanstack/react-query';
 import { fetchMediaPage } from '../api/images';
 import type { MediaItem, Page, UUID } from '../types/api';
 
@@ -9,11 +9,13 @@ export interface GalleryMedia {
   isLoading: boolean;
   /** True while fetching a subsequent page. */
   isLoadingMore: boolean;
+  /** True while any gallery media request is in flight. */
+  isFetching: boolean;
   error: Error | null;
 
   canFetchMore: boolean;
   /** Resolves when the next-page request has settled. */
-  fetchMore: () => Promise<unknown>;
+  fetchMore: (options?: FetchNextPageOptions) => Promise<unknown>;
 }
 
 export function useGalleryMedia(
@@ -31,6 +33,7 @@ export function useGalleryMedia(
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetching,
   } = useInfiniteQuery({
     queryKey: ['galleryMediaInfinite', directoryId],
     queryFn: ({ pageParam = 0 }) => fetchMediaPage(
@@ -53,6 +56,7 @@ export function useGalleryMedia(
     items: mediaItems,
     isLoading,
     isLoadingMore: isFetchingNextPage,
+    isFetching,
     error: error instanceof Error ? error : null,
 
     canFetchMore: hasNextPage,

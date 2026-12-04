@@ -55,4 +55,25 @@ describe('squared grid', () => {
     unmount();
     expect(observer.disconnect).toHaveBeenCalled();
   });
+
+  it('resumes pagination after a background refresh finishes', () => {
+    const fetchMore = vi.fn().mockResolvedValue(undefined);
+    let onIntersection: IntersectionObserverCallback | undefined;
+    const observer = {
+      observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn(),
+    } as unknown as IntersectionObserver;
+    vi.spyOn(window, 'IntersectionObserver').mockImplementation(function (callback) {
+      onIntersection = callback;
+      return observer;
+    });
+    const view = (isFetching: boolean) => <GridHarness mode="squared" fetchMore={fetchMore}
+      canFetchMore isFetching={isFetching} />;
+    const { rerender } = render(view(true));
+
+    expect(observer.observe).not.toHaveBeenCalled();
+    rerender(view(false));
+    expect(observer.observe).toHaveBeenCalled();
+    act(() => onIntersection?.([{ isIntersecting: true } as IntersectionObserverEntry], observer));
+    expect(fetchMore).toHaveBeenCalledTimes(1);
+  });
 });

@@ -1,8 +1,9 @@
-import React, { useContext } from 'react';
+import React, { useCallback, useContext, useRef } from 'react';
 import styled from 'styled-components';
 
 import { GalleryCtx } from "../../../context/gallery/GalleryCtx";
 import MediaThumbnail from './MediaThumbnail';
+import PaginationSentinel from './PaginationSentinel';
 
 const S = {
   Grid: styled.div`
@@ -31,12 +32,15 @@ const S = {
   `,
 };
 
-interface SquaredGridProps {
-  selectedItemRef: React.RefCallback<HTMLDivElement>;
-}
-
-const SquaredGrid: React.FC<SquaredGridProps> = ({ selectedItemRef }) => {
-  const { media } = useContext(GalleryCtx);
+const SquaredGrid: React.FC = () => {
+  const { media, restoreSelection } = useContext(GalleryCtx);
+  const shouldRestore = useRef(restoreSelection);
+  const selectedItemRef = useCallback((item: HTMLDivElement | null) => {
+    if (!item || !shouldRestore.current) return;
+    shouldRestore.current = false;
+    item.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
+    item.focus({ preventScroll: true });
+  }, []);
 
   return <>
     <S.Grid>
@@ -44,7 +48,7 @@ const SquaredGrid: React.FC<SquaredGridProps> = ({ selectedItemRef }) => {
         <S.GridItem key={item.path} item={item} index={index} selectedItemRef={selectedItemRef} />
       ))}
     </S.Grid>
-
+    <PaginationSentinel />
   </>;
 };
 

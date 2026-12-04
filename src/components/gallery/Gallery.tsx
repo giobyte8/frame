@@ -63,7 +63,7 @@ const Gallery: React.FC<GalleryProps> = ({ directoryId }) => {
           <DirectoriesGrid directories={directoriesPage.content} />
         )}
 
-        <GridContainer mode={displayMode} directoryId={directoryId} />
+        <GridContainer mode={displayMode} />
       </GalleryCtx>;
 
     case 'slider':

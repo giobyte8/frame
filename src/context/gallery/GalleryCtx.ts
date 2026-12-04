@@ -21,6 +21,7 @@ const defGalleryState: GalleryState = {
     items: [],
     isLoading: true,
     isLoadingMore: false,
+    isFetching: false,
     error: null,
     canFetchMore: false,
     fetchMore: async () => {},

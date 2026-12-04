@@ -1,43 +1,31 @@
-import { useContext, useRef } from 'react';
 import styled from 'styled-components';
 
-import { GalleryCtx, type GridMode } from '../../context/gallery/GalleryCtx';
 import Toolbar from './Toolbar';
 import MasonryGrid from './viewer/MasonryGrid';
 import SquaredGrid from './viewer/SquaredGrid';
-import { useScrollToSelectedItem } from './viewer/useScrollToSelectedItem';
-import { useGridPagination } from './viewer/useGridPagination';
-import type { UUID } from '../../types/api';
+import type { ComponentType } from 'react';
+import type { GridMode } from '../../context/gallery/GalleryCtx';
 
 const S = {
   Toolbar: styled.div`
     position: sticky;
     bottom: 0;
   `,
-  Sentinel: styled.div`
-    height: 1px;
-    pointer-events: none;
-  `,
 };
 
 interface GridContainerProps {
   mode: GridMode;
-  directoryId: UUID;
 }
 
-const GridContainer = ({ mode, directoryId }: GridContainerProps) => {
-  const { media, restoreSelection } = useContext(GalleryCtx);
-  const layoutRef = useRef<HTMLDivElement>(null);
-  const selectedItemRef = useScrollToSelectedItem(restoreSelection, mode, layoutRef, directoryId);
-  const sentinelRef = useGridPagination(media, mode, layoutRef, directoryId);
+const grids: Record<GridMode, ComponentType> = {
+  squared: SquaredGrid,
+  masonry: MasonryGrid,
+};
 
+const GridContainer = ({ mode }: GridContainerProps) => {
+  const Grid = grids[mode];
   return <>
-    <div ref={layoutRef}>
-      {mode === 'squared'
-        ? <SquaredGrid selectedItemRef={selectedItemRef} />
-        : <MasonryGrid selectedItemRef={selectedItemRef} />}
-    </div>
-    {media.canFetchMore && <S.Sentinel ref={sentinelRef} aria-hidden="true" />}
+    <Grid />
     <S.Toolbar>
       <Toolbar />
     </S.Toolbar>
