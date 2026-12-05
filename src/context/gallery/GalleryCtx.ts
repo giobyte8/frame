@@ -11,6 +11,7 @@ export interface GalleryState {
   openMedia: (idx: number) => void;
   closeSlider: () => void;
   restoreSelection: boolean;
+  focusRestoredSelection: boolean;
 
   selectedMediaIdx: number;
   setSelectedMediaIdx: (idx: number) => void;
@@ -30,6 +31,7 @@ const defGalleryState: GalleryState = {
   openMedia: () => {},
   closeSlider: () => {},
   restoreSelection: false,
+  focusRestoredSelection: true,
 
   selectedMediaIdx: 0,
   setSelectedMediaIdx: () => {},

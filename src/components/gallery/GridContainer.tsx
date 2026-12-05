@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { Radio } from 'antd';
 
 import Toolbar from './Toolbar';
 import MasonryGrid from './viewer/MasonryGrid';
@@ -15,6 +16,7 @@ const S = {
 
 interface GridContainerProps {
   mode: GridMode;
+  onModeChange: (mode: GridMode) => void;
 }
 
 const grids: Record<GridMode, ComponentType> = {
@@ -22,12 +24,17 @@ const grids: Record<GridMode, ComponentType> = {
   masonry: MasonryGrid,
 };
 
-const GridContainer = ({ mode }: GridContainerProps) => {
+const GridContainer = ({ mode, onModeChange }: GridContainerProps) => {
   const Grid = grids[mode];
   return <>
     <Grid />
     <S.Toolbar>
-      <Toolbar />
+      <Toolbar>
+        <Radio.Group aria-label="Grid layout" value={mode} onChange={(event) => onModeChange(event.target.value)}>
+          <Radio.Button value="squared">Squared</Radio.Button>
+          <Radio.Button value="masonry">Masonry</Radio.Button>
+        </Radio.Group>
+      </Toolbar>
     </S.Toolbar>
   </>;
 };

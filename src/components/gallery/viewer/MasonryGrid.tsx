@@ -32,7 +32,7 @@ const S = {
 const columns = { xs: 2, sm: 3, lg: 4, xl: 6, xxl: 8 };
 
 const MasonryGrid = () => {
-  const { media, restoreSelection } = useContext(GalleryCtx);
+  const { media, restoreSelection, focusRestoredSelection } = useContext(GalleryCtx);
   // Masonry can reposition items after its first layout as thumbnails load.
   const restoresRemaining = useRef(restoreSelection ? 2 : 0);
   const lastRestoredScroll = useRef(window.scrollY);
@@ -49,9 +49,9 @@ const MasonryGrid = () => {
     restoresRemaining.current -= 1;
     item.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
     lastRestoredScroll.current = window.scrollY;
-    if (firstRestore) item.focus({ preventScroll: true });
+    if (firstRestore && focusRestoredSelection) item.focus({ preventScroll: true });
     if (!restoresRemaining.current) stopListening.current();
-  }, []);
+  }, [focusRestoredSelection]);
 
   useEffect(() => {
     if (!restoreSelection || !restoresRemaining.current) return;

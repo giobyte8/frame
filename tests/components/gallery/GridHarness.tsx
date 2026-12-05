@@ -11,7 +11,7 @@ import type { MediaItem } from '../../../src/types/api';
 
 const noop = async () => {};
 
-/** Exercise either grid without adding a layout switcher to the app. */
+/** Exercise either grid with a fixed layout. */
 export function GridHarness({ mode, items = mediaItems, fetchMore = noop, canFetchMore = false, isLoadingMore = false, isFetching = false }: {
   mode: GridMode;
   items?: MediaItem[];
@@ -27,7 +27,7 @@ export function GridHarness({ mode, items = mediaItems, fetchMore = noop, canFet
   return <MemoryRouter><ThemeProvider theme={theme}>
     <GalleryCtx value={{
       media: { items, isLoading: false, isLoadingMore, isFetching: isFetching || isLoadingMore, error: null, canFetchMore, fetchMore },
-      selectedMediaIdx, setSelectedMediaIdx, restoreSelection,
+      selectedMediaIdx, setSelectedMediaIdx, restoreSelection, focusRestoredSelection: true,
       openMedia: (index) => {
         setSelectedMediaIdx(index);
         setRestoreSelection(false);
@@ -38,7 +38,7 @@ export function GridHarness({ mode, items = mediaItems, fetchMore = noop, canFet
         setSliderOpen(false);
       },
     }}>
-      {sliderOpen ? <Slider /> : <GridContainer mode={mode} />}
+      {sliderOpen ? <Slider /> : <GridContainer mode={mode} onModeChange={() => {}} />}
     </GalleryCtx>
   </ThemeProvider></MemoryRouter>;
 }

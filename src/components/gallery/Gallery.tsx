@@ -14,20 +14,30 @@ interface GalleryProps { directoryId: UUID }
 
 const Gallery: React.FC<GalleryProps> = ({ directoryId }) => {
   const [selectedMediaIdx, setSelectedMediaIdx] = useState<number>(0);
-  const [displayMode, setDisplayMode] = useState<DisplayMode>('squared');
+  const [displayMode, setDisplayMode] = useState<DisplayMode>('masonry');
   const [prevDisplayMode, setPrevDisplayMode] = useState<GridMode>('squared');
-  const [restoreSelection, setRestoreSelection] = useState(false);
+  const [restoration, setRestoration] = useState<'none' | 'scroll' | 'focus'>('none');
+  const [hasSelection, setHasSelection] = useState(false);
+  const [selectionDirectory, setSelectionDirectory] = useState(directoryId);
+
+  if (selectionDirectory !== directoryId) {
+    setSelectionDirectory(directoryId);
+    setHasSelection(false);
+    setRestoration('none');
+    if (displayMode === 'slider') setDisplayMode(prevDisplayMode);
+  }
 
   const openMedia = useCallback((idx: number) => {
     if (displayMode === 'slider') return;
     setSelectedMediaIdx(idx);
+    setHasSelection(true);
     setPrevDisplayMode(displayMode);
-    setRestoreSelection(false);
+    setRestoration('none');
     setDisplayMode('slider');
   }, [displayMode]);
 
   const closeSlider = useCallback(() => {
-    setRestoreSelection(true);
+    setRestoration('focus');
     setDisplayMode(prevDisplayMode);
   }, [prevDisplayMode]);
 
@@ -36,7 +46,9 @@ const Gallery: React.FC<GalleryProps> = ({ directoryId }) => {
   // Init gallery state to be provided by the context
   const galleryState: GalleryState = {
     media,
-    openMedia, closeSlider, restoreSelection,
+    openMedia, closeSlider,
+    restoreSelection: restoration !== 'none',
+    focusRestoredSelection: restoration === 'focus',
     selectedMediaIdx, setSelectedMediaIdx,
   };
 
@@ -63,7 +75,10 @@ const Gallery: React.FC<GalleryProps> = ({ directoryId }) => {
           <DirectoriesGrid directories={directoriesPage.content} />
         )}
 
-        <GridContainer mode={displayMode} />
+        <GridContainer mode={displayMode} onModeChange={(mode) => {
+          setRestoration(hasSelection ? 'scroll' : 'none');
+          setDisplayMode(mode);
+        }} />
       </GalleryCtx>;
 
     case 'slider':

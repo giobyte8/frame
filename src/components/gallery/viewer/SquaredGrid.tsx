@@ -35,14 +35,14 @@ const S = {
 };
 
 const SquaredGrid: React.FC = () => {
-  const { media, restoreSelection } = useContext(GalleryCtx);
+  const { media, restoreSelection, focusRestoredSelection } = useContext(GalleryCtx);
   const shouldRestore = useRef(restoreSelection);
   const selectedItemRef = useCallback((item: HTMLDivElement | null) => {
     if (!item || !shouldRestore.current) return;
     shouldRestore.current = false;
     item.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
-    item.focus({ preventScroll: true });
-  }, []);
+    if (focusRestoredSelection) item.focus({ preventScroll: true });
+  }, [focusRestoredSelection]);
 
   return <>
     <S.Grid>
