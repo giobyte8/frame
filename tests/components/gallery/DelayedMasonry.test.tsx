@@ -1,8 +1,13 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider } from 'styled-components';
 
 import { GridHarness } from './GridHarness';
+import Gallery from '../../../src/components/gallery/Gallery';
+import { mediaItems } from '../../fixtures/media';
+import { theme } from '../../../src/theme';
 import type { ReactNode } from 'react';
 import type { MediaItem } from '../../../src/types/api';
 
@@ -28,6 +33,16 @@ vi.mock('antd', async (importOriginal) => {
 
 vi.mock('../../../src/hooks/useDirectory', () => ({
   useDirWithLineage: () => ({ dirWithLineage: null, isLoading: false, error: null }),
+}));
+
+vi.mock('../../../src/hooks/useGalleryMedia', () => ({
+  useGalleryMedia: () => ({
+    items: mediaItems, isLoading: false, isLoadingMore: false, isFetching: false,
+    error: null, canFetchMore: false, fetchMore: vi.fn(),
+  }),
+}));
+vi.mock('../../../src/hooks/useDirectories', () => ({
+  useDirectories: () => ({ page: { content: [] }, isLoading: false, error: null }),
 }));
 
 it('recenters once when the masonry layout changes', async () => {
@@ -76,4 +91,30 @@ it('does not restore a delayed item after the user starts scrolling', async () =
 
   expect(screen.getByRole('button', { name: 'Open second.jpg' })).toBeTruthy();
   expect(scrollIntoView).not.toHaveBeenCalled();
+});
+
+it('restores the selected item when switching to masonry after the browser clamps scroll', async () => {
+  const user = userEvent.setup();
+  const scrollIntoView = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
+  const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(500);
+  const gallery = () => <MemoryRouter><ThemeProvider theme={theme}>
+    <Gallery directoryId="00000000-0000-0000-0000-000000000001" />
+  </ThemeProvider></MemoryRouter>;
+  const { rerender } = render(gallery());
+
+  await user.click(screen.getByText('Squared'));
+  await user.click(screen.getByRole('button', { name: 'Open second.jpg' }));
+  await user.keyboard('{Escape}');
+  scrollIntoView.mockClear();
+  delayed.showItems = false;
+  await user.click(screen.getByText('Masonry'));
+  // The browser clamps the old scroll offset while Masonry has no layout height.
+  scrollY.mockReturnValue(0);
+  fireEvent.scroll(window);
+  delayed.showItems = true;
+  rerender(gallery());
+  act(() => delayed.onLayoutChange());
+
+  expect(scrollIntoView.mock.contexts).toContain(screen.getByRole('button', { name: 'Open second.jpg' }));
+  expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Masonry' }));
 });

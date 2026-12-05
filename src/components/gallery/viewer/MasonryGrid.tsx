@@ -60,6 +60,16 @@ const MasonryGrid = () => {
       stopListening.current();
     };
     const onScroll = () => {
+      // Mounting Masonry can temporarily shorten the page and clamp the old
+      // grid's scroll position before the first layout has been measured.
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const clampedBeforeLayout = restoresRemaining.current === 2
+        && window.scrollY < lastRestoredScroll.current
+        && window.scrollY >= maxScroll;
+      if (clampedBeforeLayout) {
+        lastRestoredScroll.current = window.scrollY;
+        return;
+      }
       if (window.scrollY !== lastRestoredScroll.current) cancel();
     };
     const stop = () => {
