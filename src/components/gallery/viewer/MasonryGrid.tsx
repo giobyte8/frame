@@ -7,15 +7,21 @@ import MediaThumbnail from './MediaThumbnail';
 import PaginationSentinel from './PaginationSentinel';
 
 const S = {
+  Grid: styled.div`
+    padding: ${({ theme }) => theme.spacing.md};
+  `,
+
   Item: styled(MediaThumbnail)`
     cursor: pointer;
 
     &:focus-visible {
+      border-radius: 4px;
       outline: 2px solid ${({ theme }) => theme.colors.textMuted};
       outline-offset: 2px;
     }
 
     img {
+      border-radius: 4px;
       display: block;
       width: 100%;
       height: auto;
@@ -23,7 +29,7 @@ const S = {
   `,
 };
 
-const columns = { xs: 2, sm: 3, lg: 4 };
+const columns = { xs: 2, sm: 3, lg: 4, xl: 6, xxl: 8 };
 
 const MasonryGrid = () => {
   const { media, restoreSelection } = useContext(GalleryCtx);
@@ -73,7 +79,7 @@ const MasonryGrid = () => {
     data: item,
   })), [media.items]);
 
-  return <>
+  return <S.Grid>
     <Masonry
       columns={columns}
       gutter={16}
@@ -84,7 +90,7 @@ const MasonryGrid = () => {
       )}
     />
     <PaginationSentinel />
-  </>;
+  </S.Grid>;
 };
 
 export default MasonryGrid;

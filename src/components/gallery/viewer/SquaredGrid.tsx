@@ -20,11 +20,13 @@ const S = {
     cursor: pointer;
 
     &:focus-visible {
+      border-radius: 2px;
       outline: 2px solid ${({ theme }) => theme.colors.textMuted};
       outline-offset: 2px;
     }
 
     img {
+      border-radius: 2px;
       object-fit: contain;
       width: 100%;
       height: 100%;
