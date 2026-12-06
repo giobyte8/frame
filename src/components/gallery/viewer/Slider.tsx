@@ -37,6 +37,8 @@ const S = {
     align-items: center;
 
     box-sizing: border-box;
+
+    padding: 4px 0;
   `,
 
   Image: styled.img`
@@ -161,11 +163,12 @@ const Slider: React.FC = () => {
 
   return (
     <S.Slider>
-      <S.MediaFrame>
+      <S.MediaFrame onClick={ closeSlider }>
         {mediaSvc.isImage(mediaItem) && (
           <S.Image
             src={mediaSvc.urlFor(mediaItem)}
             alt={mediaItem.path}
+            onClick={ (evt) => evt.stopPropagation() }
           />
         )}
 
@@ -179,6 +182,7 @@ const Slider: React.FC = () => {
             onEnded={() => playingSlideshow && nextMediaItem(
               media, selectedMediaIdx, setSelectedMediaIdx
             )}
+            onClick={ (evt) => evt.stopPropagation() }
           />
         )}
       </S.MediaFrame>
