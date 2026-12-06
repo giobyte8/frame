@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import styled from 'styled-components';
 
 import GridContainer from './GridContainer';
 import Slider from './viewer/Slider';
@@ -11,6 +12,16 @@ import type { UUID } from '../../types/api';
 
 
 interface GalleryProps { directoryId: UUID }
+
+const S = {
+  GridView: styled.div`
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  `,
+};
 
 const Gallery: React.FC<GalleryProps> = ({ directoryId }) => {
   const [selectedMediaIdx, setSelectedMediaIdx] = useState<number>(0);
@@ -71,14 +82,16 @@ const Gallery: React.FC<GalleryProps> = ({ directoryId }) => {
     case 'squared':
     case 'masonry':
       return <GalleryCtx value={ galleryState }>
-        {directoriesPage.content.length > 0 && (
-          <DirectoriesGrid directories={directoriesPage.content} />
-        )}
+        <S.GridView>
+          {directoriesPage.content.length > 0 && (
+            <DirectoriesGrid directories={directoriesPage.content} />
+          )}
 
-        <GridContainer mode={displayMode} onModeChange={(mode) => {
-          setRestoration(hasSelection ? 'scroll' : 'none');
-          setDisplayMode(mode);
-        }} />
+          <GridContainer mode={displayMode} onModeChange={(mode) => {
+            setRestoration(hasSelection ? 'scroll' : 'none');
+            setDisplayMode(mode);
+          }} />
+        </S.GridView>
       </GalleryCtx>;
 
     case 'slider':

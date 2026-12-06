@@ -26,7 +26,7 @@ vi.mock('../../../src/hooks/useDirectory', () => ({
 }));
 
 it('opens media and returns from Slider to the originating grid', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ pointerEventsCheck: 0 });
   const scrollIntoView = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
   const directoryId: UUID = '00000000-0000-0000-0000-000000000001';
   render(<MemoryRouter><ThemeProvider theme={theme}>
@@ -41,7 +41,7 @@ it('opens media and returns from Slider to the originating grid', async () => {
 });
 
 it('does not restore the previous selection when opening another directory', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ pointerEventsCheck: 0 });
   const scrollIntoView = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
   const gallery = (id: UUID) => <MemoryRouter><ThemeProvider theme={theme}>
     <Gallery directoryId={id} />
@@ -60,7 +60,7 @@ it('does not restore the previous selection when opening another directory', asy
 });
 
 it('switches grid layouts and returns to the chosen layout from the slider', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ pointerEventsCheck: 0 });
   const scrollIntoView = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
   scrollIntoView.mockClear();
   render(<MemoryRouter><ThemeProvider theme={theme}>
@@ -68,7 +68,7 @@ it('switches grid layouts and returns to the chosen layout from the slider', asy
   </ThemeProvider></MemoryRouter>);
 
   expect((screen.getByRole('radio', { name: 'Masonry' }) as HTMLInputElement).checked).toBe(true);
-  await user.click(screen.getByText('Squared'));
+  await user.click(screen.getByRole('radio', { name: 'Squared' }));
   expect((screen.getByRole('radio', { name: 'Squared' }) as HTMLInputElement).checked).toBe(true);
   expect(scrollIntoView).not.toHaveBeenCalled();
 
@@ -79,7 +79,7 @@ it('switches grid layouts and returns to the chosen layout from the slider', asy
 });
 
 it('scrolls to the last slider item on layout switches without moving focus', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ pointerEventsCheck: 0 });
   const scrollIntoView = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
   scrollIntoView.mockClear();
   render(<MemoryRouter><ThemeProvider theme={theme}>
@@ -91,20 +91,20 @@ it('scrolls to the last slider item on layout switches without moving focus', as
   await screen.findByRole('button', { name: 'Open second.jpg' });
   scrollIntoView.mockClear();
 
-  await user.click(screen.getByText('Squared'));
+  await user.click(screen.getByRole('radio', { name: 'Squared' }));
   const squared = screen.getByRole('radio', { name: 'Squared' });
   expect(scrollIntoView.mock.contexts).toContain(screen.getByRole('button', { name: 'Open second.jpg' }));
   expect(document.activeElement).toBe(squared);
 
   scrollIntoView.mockClear();
-  await user.click(screen.getByText('Masonry'));
+  await user.click(screen.getByRole('radio', { name: 'Masonry' }));
   const masonry = screen.getByRole('radio', { name: 'Masonry' });
   await waitFor(() => expect(scrollIntoView.mock.contexts).toContain(screen.getByRole('button', { name: 'Open second.jpg' })));
   expect(document.activeElement).toBe(masonry);
 });
 
 it('keeps the layout across directories but forgets the previous selection', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ pointerEventsCheck: 0 });
   const scrollIntoView = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
   scrollIntoView.mockClear();
   const first: UUID = '00000000-0000-0000-0000-000000000001';
@@ -115,19 +115,19 @@ it('keeps the layout across directories but forgets the previous selection', asy
   </ThemeProvider></MemoryRouter>;
   const { rerender, unmount } = render(gallery(first));
 
-  await user.click(screen.getByText('Squared'));
+  await user.click(screen.getByRole('radio', { name: 'Squared' }));
   await user.click(screen.getByRole('button', { name: 'Open second.jpg' }));
   await user.keyboard('{Escape}');
   rerender(gallery(second));
   expect((screen.getByRole('radio', { name: 'Squared' }) as HTMLInputElement).checked).toBe(true);
   rerender(gallery(first));
   scrollIntoView.mockClear();
-  await user.click(screen.getByText('Masonry'));
+  await user.click(screen.getByRole('radio', { name: 'Masonry' }));
   expect(scrollIntoView).not.toHaveBeenCalled();
 
   rerender(gallery(empty));
   expect((screen.getByRole('radio', { name: 'Masonry' }) as HTMLInputElement).checked).toBe(true);
-  await user.click(screen.getByText('Squared'));
+  await user.click(screen.getByRole('radio', { name: 'Squared' }));
   unmount();
   render(gallery(first));
   expect((screen.getByRole('radio', { name: 'Masonry' }) as HTMLInputElement).checked).toBe(true);

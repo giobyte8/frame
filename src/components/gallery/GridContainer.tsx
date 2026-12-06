@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { Radio, Tooltip } from 'antd';
+import { Radio } from 'antd';
 
 import Toolbar from './Toolbar';
 import MasonryGrid from './viewer/MasonryGrid';
@@ -11,6 +11,8 @@ const S = {
   Toolbar: styled.div`
     position: sticky;
     bottom: 0;
+    z-index: 10;
+    margin-top: auto;
   `,
 };
 
@@ -34,11 +36,11 @@ const GridContainer = ({ mode, onModeChange }: GridContainerProps) => {
           value={mode}
           onChange={(event) => onModeChange(event.target.value)}
         >
-          <Radio.Button value="squared">
+          <Radio.Button value="squared" aria-label="Squared">
             <i className="bi bi-grid" aria-hidden="true"></i>
           </Radio.Button>
 
-          <Radio.Button value="masonry">
+          <Radio.Button value="masonry" aria-label="Masonry">
             <i className="bi bi-columns" aria-hidden="true"></i>
           </Radio.Button>
         </Radio.Group>
